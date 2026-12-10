@@ -1,0 +1,25 @@
+{
+  "status": "drift_detected",
+  "sample_size": 24,
+  "threshold": 0.2,
+  "features": {
+    "tenure": {
+      "reference": 32.37114865824223,
+      "sample": 32.125,
+      "relative_change": 0.007603951927716141,
+      "drift": false
+    },
+    "MonthlyCharges": {
+      "reference": 64.76169246059918,
+      "sample": 80.01,
+      "relative_change": 0.23545257945007925,
+      "drift": true
+    },
+    "TotalCharges": {
+      "reference": 2279.7343035638223,
+      "sample": 1990.9020833333332,
+      "relative_change": 0.12669556262717488,
+      "drift": false
+    }
+  }
+}

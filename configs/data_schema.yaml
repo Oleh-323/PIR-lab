@@ -1,0 +1,5 @@
+target_column: Churn
+required_columns: [customerID, gender, SeniorCitizen, tenure, MonthlyCharges, TotalCharges, Churn]
+allowed_target_values: ["Yes", "No"]
+numeric_columns: [tenure, MonthlyCharges, TotalCharges]
+max_missing_share: 0.2

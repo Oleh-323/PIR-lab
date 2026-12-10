@@ -1,0 +1,1 @@
+{'status': 'passed', 'rows': 7043, 'columns': 21, 'labels': Counter({'No': 5174, 'Yes': 1869}), 'duplicates': 0, 'missing': Counter({'TotalCharges': 11}), 'errors': [], 'warnings': ['TotalCharges: 11 missing']}

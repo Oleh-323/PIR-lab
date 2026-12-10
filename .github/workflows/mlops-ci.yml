@@ -1,0 +1,45 @@
+name: MLOps CI
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m compileall -q src app tests
+      - run: python -m pytest -q
+      - run: python src/validate_data.py
+      - run: python src/version_data.py
+      - name: Baseline training
+        run: python src/train.py
+      - name: Compare and register models
+        run: python src/train.py --experiments
+      - run: python src/detect_drift.py
+      - run: docker build -t churn-api:ci .
+      - name: Check container predictions and logging
+        run: |
+          docker run -d --name churn -p 127.0.0.1:8000:8000 churn-api:ci
+          curl --retry 25 --retry-connrefused --retry-delay 2 -fsS http://127.0.0.1:8000/health
+          for i in 1 2 3; do
+            curl -fsS -H 'Content-Type: application/json' --data-binary @examples/predict_request.json http://127.0.0.1:8000/predict
+          done
+          docker cp churn:/srv/churn/logs/predictions.jsonl reports/ci_predictions.jsonl
+          python -c 'import json,pathlib; rows=list(map(json.loads,pathlib.Path("reports/ci_predictions.jsonl").read_text().splitlines())); assert len(rows)==3 and all(0<=r["churn_probability"]<=1 for r in rows)'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: laboratory-results
+          path: |
+            reports/baseline_metrics.json
+            reports/latest_metrics.json
+            reports/model_selection.md
+            reports/ci_predictions.jsonl
+            reports/drift_report.json
